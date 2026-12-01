@@ -40,6 +40,21 @@ class _ClientsListPageState extends ConsumerState<ClientsListPage> {
     });
   }
 
+  void _restoreVisibleResultsIfFilteredOut(List<ClientListEntry> entries) {
+    if (entries.isEmpty || _searchController.text.trim().isEmpty) return;
+
+    final filtered = filterClientEntries(
+      ClientListFilterHelper.apply(items: entries, filter: _filter),
+      _searchController.text,
+    );
+    if (filtered.isNotEmpty) return;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _searchController.text.isEmpty) return;
+      _searchController.clear();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final entriesAsync = ref.watch(clientListEntriesProvider);
@@ -62,7 +77,9 @@ class _ClientsListPageState extends ConsumerState<ClientsListPage> {
         child: SafeArea(
           bottom: false,
           child: entriesAsync.when(
-            data: (entries) => RefreshIndicator(
+            data: (entries) {
+              _restoreVisibleResultsIfFilteredOut(entries);
+              return RefreshIndicator(
               onRefresh: () async {
                 ref.invalidate(clientsStreamProvider);
                 ref.invalidate(allLoansProvider);
@@ -138,7 +155,8 @@ class _ClientsListPageState extends ConsumerState<ClientsListPage> {
                   _buildListSliver(entries: entries),
                 ],
               ),
-            ),
+            );
+            },
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (e, _) => Center(
               child: Padding(

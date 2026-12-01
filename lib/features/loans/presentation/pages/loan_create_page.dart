@@ -9,6 +9,8 @@ import '../../../../core/theme/app_decorations.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../services/supabase/supabase_providers.dart';
 import '../../../../services/sync/sync_providers.dart';
+import '../../../clients/domain/entities/client.dart';
+import '../../../clients/domain/repositories/clients_repository.dart';
 import '../../../clients/presentation/providers/clients_providers.dart';
 import '../../../../shared/widgets/app_bar_actions.dart';
 import '../../../../shared/utils/br_cpf_input_formatter.dart';
@@ -25,7 +27,6 @@ import '../../../settings/domain/daily_loan_sunday_policy.dart';
 import '../../../settings/presentation/providers/daily_loan_skip_sunday_provider.dart';
 import '../providers/loans_providers.dart';
 import '../widgets/select_existing_client_dialog.dart';
-import '../../../clients/domain/entities/client.dart';
 
 class LoanCreatePage extends ConsumerStatefulWidget {
   const LoanCreatePage({super.key, this.clientId});
@@ -74,6 +75,8 @@ class _LoanCreatePageState extends ConsumerState<LoanCreatePage> {
       _installmentsController,
       _interestController,
       _dueDateController,
+      _nameController,
+      _whatsappController,
     ]) {
       c.addListener(_onFormChanged);
     }
@@ -163,6 +166,14 @@ class _LoanCreatePageState extends ConsumerState<LoanCreatePage> {
     return '$y-$m-$d';
   }
 
+  bool get _isSingleInstallment {
+    final n = int.tryParse(_installmentsController.text.trim());
+    return n == 1;
+  }
+
+  String get _dueDateFieldTitle =>
+      _isSingleInstallment ? 'Data de pagamento' : '1º vencimento';
+
   String get _dueDateDisplayLabel {
     final parsed = _parseDueDate();
     if (parsed == null) return 'Escolher data';
@@ -176,7 +187,7 @@ class _LoanCreatePageState extends ConsumerState<LoanCreatePage> {
       initialDate: initial,
       firstDate: DateTime(2000),
       lastDate: DateTime.now().add(const Duration(days: 365 * 5)),
-      helpText: '1º vencimento',
+      helpText: _dueDateFieldTitle,
     );
     if (picked != null) {
       setState(() => _dueDateController.text = _formatIsoDate(picked));
@@ -255,10 +266,9 @@ class _LoanCreatePageState extends ConsumerState<LoanCreatePage> {
 
   bool get _clientStepValid {
     if (_selectedClientId != null) return true;
-    return _nameController.text.trim().isNotEmpty;
+    return _nameController.text.trim().isNotEmpty &&
+        _whatsappController.text.trim().isNotEmpty;
   }
-
-  bool get _hasSelectedExistingClient => _selectedClientId != null;
 
   bool get _loanStepValid {
     final principal = LoanSimulator.parseAmount(_amountController.text);
@@ -359,7 +369,7 @@ class _LoanCreatePageState extends ConsumerState<LoanCreatePage> {
     return true;
   }
 
-  Future<void> _save({required bool createNewClient}) async {
+  Future<void> _save() async {
     if (!_validateLoan()) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -372,20 +382,14 @@ class _LoanCreatePageState extends ConsumerState<LoanCreatePage> {
     final userId = ref.read(currentUserIdProvider);
     if (userId == null) return;
 
-    if (createNewClient) {
-      if (!_validatePersonal(requireAll: true)) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Nome e WhatsApp são obrigatórios para novo cliente.',
-            ),
-          ),
-        );
-        return;
-      }
-    } else if (!_validatePersonal(requireAll: false)) {
+    if (_selectedClientId == null &&
+        !_validatePersonal(requireAll: true)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Informe o nome do cliente.')),
+        const SnackBar(
+          content: Text(
+            'Informe nome e WhatsApp do cliente (ou selecione um existente).',
+          ),
+        ),
       );
       return;
     }
@@ -395,31 +399,10 @@ class _LoanCreatePageState extends ConsumerState<LoanCreatePage> {
     final loansRepo = ref.read(loansRepositoryProvider);
 
     try {
-      String clientId;
-
-      if (_selectedClientId != null) {
-        clientId = _selectedClientId!;
-      } else if (createNewClient) {
-        final client = await clientsRepo.create(
-          userId: userId,
-          name: _nameController.text.trim(),
-          phone: _whatsappController.text.trim(),
-          email: _opt(_emailController.text),
-          document: _opt(_cpfController.text),
-          address: _opt(_addressController.text),
-        );
-        clientId = client.id;
-      } else {
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Selecione um cliente existente na lista ou use "+ novo cliente".',
-            ),
-          ),
-        );
-        return;
-      }
+      final clientId = await _resolveClientId(
+        userId: userId,
+        clientsRepo: clientsRepo,
+      );
 
       final dueIso = _formatIsoDate(_parseDueDate()!);
       await loansRepo.create(
@@ -450,6 +433,37 @@ class _LoanCreatePageState extends ConsumerState<LoanCreatePage> {
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  /// Usa cliente selecionado; senão busca por CPF/WhatsApp; senão cria.
+  Future<String> _resolveClientId({
+    required String userId,
+    required ClientsRepository clientsRepo,
+  }) async {
+    if (_selectedClientId != null) return _selectedClientId!;
+
+    final phone = BrPhoneInputFormatter.digitsOnly(_whatsappController.text);
+    final document = BrCpfInputFormatter.digitsOnly(_cpfController.text);
+    final existing = await clientsRepo.findByDocumentOrPhone(
+      userId: userId,
+      document: document,
+      phone: phone,
+    );
+    if (existing != null) {
+      _selectedClientId = existing.id;
+      return existing.id;
+    }
+
+    final client = await clientsRepo.create(
+      userId: userId,
+      name: _nameController.text.trim(),
+      phone: phone,
+      email: _opt(_emailController.text),
+      document: document,
+      address: _opt(_addressController.text),
+    );
+    _selectedClientId = client.id;
+    return client.id;
   }
 
   String? _opt(String value) {
@@ -509,6 +523,7 @@ class _LoanCreatePageState extends ConsumerState<LoanCreatePage> {
                         installmentsController: _installmentsController,
                         interestController: _interestController,
                         periodicity: _periodicity,
+                        dueDateTitle: _dueDateFieldTitle,
                         dueDateLabel: _dueDateDisplayLabel,
                         quinzenalFixedDays: _quinzenalFixedDays,
                         quinzenalDay1: _quinzenalDay1,
@@ -529,6 +544,7 @@ class _LoanCreatePageState extends ConsumerState<LoanCreatePage> {
                         installments: installments ?? 0,
                         interestText: _interestController.text.trim(),
                         periodicity: _periodicity,
+                        dueDateTitle: _dueDateFieldTitle,
                         dueDateLabel: _dueDateDisplayLabel,
                         quinzenalFixedLabel:
                             QuinzenalFixedDays.isActive(
@@ -564,7 +580,6 @@ class _LoanCreatePageState extends ConsumerState<LoanCreatePage> {
                   loading: _loading,
                   pageIndex: _pageIndex,
                   isLastStep: isLastStep,
-                  hasSelectedExistingClient: _hasSelectedExistingClient,
                   canAdvance: _pageIndex == 0
                       ? _loanStepValid
                       : _pageIndex == 1
@@ -573,8 +588,7 @@ class _LoanCreatePageState extends ConsumerState<LoanCreatePage> {
                   onBack: _pageIndex > 0 ? _onPreviousStep : null,
                   onNext: isLastStep ? null : _onNextStep,
                   onCancel: () => context.pop(),
-                  onSave: () => _save(createNewClient: false),
-                  onSaveWithClient: () => _save(createNewClient: true),
+                  onSave: _save,
                 ),
               ],
             ),
@@ -999,6 +1013,7 @@ class _LoanStepPage extends StatelessWidget {
     required this.installmentsController,
     required this.interestController,
     required this.periodicity,
+    required this.dueDateTitle,
     required this.dueDateLabel,
     required this.quinzenalFixedDays,
     required this.quinzenalDay1,
@@ -1014,6 +1029,7 @@ class _LoanStepPage extends StatelessWidget {
   final TextEditingController installmentsController;
   final TextEditingController interestController;
   final LoanPeriodicity periodicity;
+  final String dueDateTitle;
   final String dueDateLabel;
   final bool quinzenalFixedDays;
   final int quinzenalDay1;
@@ -1108,7 +1124,11 @@ class _LoanStepPage extends StatelessWidget {
             ],
           ],
           const SizedBox(height: AppSpacing.md),
-          _DueDateCard(label: dueDateLabel, onTap: onDueDateTap),
+          _DueDateCard(
+            title: dueDateTitle,
+            label: dueDateLabel,
+            onTap: onDueDateTap,
+          ),
           const SizedBox(height: AppSpacing.xxl),
         ],
       ),
@@ -1288,8 +1308,13 @@ class _PickerTile extends StatelessWidget {
 }
 
 class _DueDateCard extends StatelessWidget {
-  const _DueDateCard({required this.label, required this.onTap});
+  const _DueDateCard({
+    required this.title,
+    required this.label,
+    required this.onTap,
+  });
 
+  final String title;
   final String label;
   final VoidCallback onTap;
 
@@ -1324,7 +1349,7 @@ class _DueDateCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '1º vencimento',
+                      title,
                       style: Theme.of(context).textTheme.labelMedium,
                     ),
                     Text(
@@ -1354,6 +1379,7 @@ class _SummaryStepPage extends StatelessWidget {
     required this.installments,
     required this.interestText,
     required this.periodicity,
+    required this.dueDateTitle,
     required this.dueDateLabel,
     this.quinzenalFixedLabel,
     required this.simulation,
@@ -1366,6 +1392,7 @@ class _SummaryStepPage extends StatelessWidget {
   final int installments;
   final String interestText;
   final LoanPeriodicity periodicity;
+  final String dueDateTitle;
   final String dueDateLabel;
   final String? quinzenalFixedLabel;
   final LoanSimulationResult? simulation;
@@ -1397,6 +1424,7 @@ class _SummaryStepPage extends StatelessWidget {
             installments: installments,
             periodicityLabel: _periodicityLabel,
             interestText: interestText,
+            dueDateTitle: dueDateTitle,
             dueDateLabel: dueDateLabel,
             clientName: clientName,
           ),
@@ -1423,6 +1451,7 @@ class _ContractSummaryCard extends StatelessWidget {
     required this.installments,
     required this.periodicityLabel,
     required this.interestText,
+    required this.dueDateTitle,
     required this.dueDateLabel,
     required this.clientName,
   });
@@ -1431,6 +1460,7 @@ class _ContractSummaryCard extends StatelessWidget {
   final int installments;
   final String periodicityLabel;
   final String interestText;
+  final String dueDateTitle;
   final String dueDateLabel;
   final String clientName;
 
@@ -1525,7 +1555,7 @@ class _ContractSummaryCard extends StatelessWidget {
                     const SizedBox(width: AppSpacing.md),
                     Expanded(
                       child: _SummaryCompactItem(
-                        label: '1º vencimento',
+                        label: dueDateTitle,
                         value: dueDateLabel,
                         maxLines: 2,
                       ),
@@ -1924,25 +1954,21 @@ class _FlowBottomBar extends StatelessWidget {
     required this.loading,
     required this.pageIndex,
     required this.isLastStep,
-    required this.hasSelectedExistingClient,
     required this.canAdvance,
     required this.onBack,
     required this.onNext,
     required this.onCancel,
     required this.onSave,
-    required this.onSaveWithClient,
   });
 
   final bool loading;
   final int pageIndex;
   final bool isLastStep;
-  final bool hasSelectedExistingClient;
   final bool canAdvance;
   final VoidCallback? onBack;
   final VoidCallback? onNext;
   final VoidCallback onCancel;
   final VoidCallback onSave;
-  final VoidCallback onSaveWithClient;
 
   @override
   Widget build(BuildContext context) {
@@ -1968,83 +1994,40 @@ class _FlowBottomBar extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (isLastStep) ...[
-            if (hasSelectedExistingClient)
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: loading ? null : onCancel,
-                      child: const Text('Cancelar'),
-                    ),
+          if (isLastStep)
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: loading ? null : onCancel,
+                    child: const Text('Cancelar'),
                   ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    flex: 2,
-                    child: FilledButton.icon(
-                      onPressed: loading ? null : onSave,
-                      style: FilledButton.styleFrom(
-                        minimumSize:
-                            const Size.fromHeight(AppSpacing.buttonHeight),
-                      ),
-                      icon: loading
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : const Icon(LucideIcons.circle_check),
-                      label: const Text('Criar empréstimo'),
-                    ),
-                  ),
-                ],
-              )
-            else ...[
-              FilledButton.icon(
-                onPressed: loading ? null : onSave,
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(AppSpacing.buttonHeight),
                 ),
-                icon: loading
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(LucideIcons.circle_check),
-                label: const Text('Criar empréstimo'),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: loading ? null : onCancel,
-                      child: const Text('Cancelar'),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  flex: 2,
+                  child: FilledButton.icon(
+                    onPressed: loading ? null : onSave,
+                    style: FilledButton.styleFrom(
+                      minimumSize:
+                          const Size.fromHeight(AppSpacing.buttonHeight),
                     ),
+                    icon: loading
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Icon(LucideIcons.circle_check),
+                    label: const Text('Criar empréstimo'),
                   ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    flex: 2,
-                    child: FilledButton.tonal(
-                      onPressed: loading ? null : onSaveWithClient,
-                      child: const Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(LucideIcons.user_plus, size: 18),
-                          SizedBox(width: 6),
-                          Text('+ novo cliente'),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ] else
+                ),
+              ],
+            )
+          else
             Row(
               children: [
                 if (onBack != null)

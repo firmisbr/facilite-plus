@@ -61,7 +61,10 @@ abstract final class AppDatePicker {
               ),
               dayStyle: theme.textTheme.bodyLarge,
               yearStyle: theme.textTheme.bodyLarge,
-              todayForegroundColor: WidgetStateProperty.all(AppColors.accent),
+              todayForegroundColor:
+                  WidgetStateProperty.all(const Color(0xFFF4F1EA)),
+              todayBackgroundColor:
+                  WidgetStateProperty.all(AppColors.accent),
               todayBorder: const BorderSide(color: AppColors.accent, width: 1.5),
               dayForegroundColor: WidgetStateProperty.resolveWith((states) {
                 if (states.contains(WidgetState.selected)) {

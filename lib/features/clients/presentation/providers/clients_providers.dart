@@ -17,7 +17,7 @@ final clientsRepositoryProvider = Provider<ClientsRepository>((ref) {
 final clientsStreamProvider = StreamProvider<List<Client>>((ref) {
   final userId = ref.watch(currentUserIdProvider);
   if (userId == null) {
-    return const Stream.empty();
+    return Stream.value(const <Client>[]);
   }
   return ref.watch(clientsRepositoryProvider).watchAll(userId);
 });

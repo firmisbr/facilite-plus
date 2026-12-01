@@ -183,33 +183,78 @@ class _LoanInstallmentCardState extends ConsumerState<LoanInstallmentCard> {
               ],
             ),
           ),
-          SizedBox(
-            width: 48,
-            child: Center(
-              child: _busy
-                  ? const SizedBox(
-                      width: 24,
-                      height: 24,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : item.canPay
-                  ? IconButton(
-                      tooltip: 'Registrar pagamento',
-                      onPressed: _pay,
-                      icon: const Icon(Icons.payments_outlined),
-                      color: style.color,
-                    )
-                  : item.canUndo
-                  ? IconButton(
-                      tooltip: 'Desfazer pagamento',
-                      onPressed: _undo,
-                      icon: const Icon(Icons.undo_rounded),
-                      color: AppColors.warning,
-                    )
-                  : null,
-            ),
-          ),
+          if (_busy)
+            const SizedBox(
+              width: 48,
+              height: 48,
+              child: Center(
+                child: SizedBox(
+                  width: 24,
+                  height: 24,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+              ),
+            )
+          else if (item.canPay)
+            _PayActionButton(color: style.color, onPressed: _pay)
+          else if (item.canUndo)
+            IconButton(
+              tooltip: 'Desfazer pagamento',
+              onPressed: _undo,
+              icon: const Icon(Icons.undo_rounded),
+              color: AppColors.warning,
+            )
+          else
+            const SizedBox(width: 48),
         ],
+      ),
+    );
+  }
+}
+
+class _PayActionButton extends StatelessWidget {
+  const _PayActionButton({
+    required this.color,
+    required this.onPressed,
+  });
+
+  final Color color;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: color.withValues(alpha: 0.14),
+      borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+      child: InkWell(
+        onTap: onPressed,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+        child: Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm,
+            vertical: AppSpacing.sm,
+          ),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+            border: Border.all(color: color.withValues(alpha: 0.45)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.payments_outlined, size: 20, color: color),
+              const SizedBox(height: 2),
+              Text(
+                'Pagar',
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: color,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 10,
+                      height: 1,
+                    ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

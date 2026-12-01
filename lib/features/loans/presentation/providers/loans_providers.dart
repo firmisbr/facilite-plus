@@ -20,7 +20,7 @@ final loansRepositoryProvider = Provider<LoansRepository>((ref) {
 final allLoansProvider = StreamProvider<List<LoanWithClient>>((ref) {
   final userId = ref.watch(currentUserIdProvider);
   if (userId == null) {
-    return const Stream.empty();
+    return Stream.value(const <LoanWithClient>[]);
   }
   return ref.watch(loansRepositoryProvider).watchAllForUser(userId);
 });
@@ -31,6 +31,6 @@ final loansByClientProvider =
 });
 
 final clientForLoansProvider =
-    FutureProvider.family<Client?, String>((ref, clientId) {
-  return ref.watch(clientsRepositoryProvider).getById(clientId);
+    StreamProvider.family<Client?, String>((ref, clientId) {
+  return ref.watch(clientsRepositoryProvider).watchById(clientId);
 });

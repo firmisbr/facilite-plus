@@ -11,6 +11,8 @@ class Client {
     this.createdAt,
   });
 
+  static const _unset = Object();
+
   final String id;
   final String userId;
   final String name;
@@ -23,34 +25,36 @@ class Client {
 
   Client copyWith({
     String? name,
-    String? phone,
-    String? email,
-    String? document,
-    String? address,
-    String? notes,
+    Object? phone = _unset,
+    Object? email = _unset,
+    Object? document = _unset,
+    Object? address = _unset,
+    Object? notes = _unset,
   }) {
     return Client(
       id: id,
       userId: userId,
       name: name ?? this.name,
-      phone: phone ?? this.phone,
-      email: email ?? this.email,
-      document: document ?? this.document,
-      address: address ?? this.address,
-      notes: notes ?? this.notes,
+      phone: identical(phone, _unset) ? this.phone : phone as String?,
+      email: identical(email, _unset) ? this.email : email as String?,
+      document:
+          identical(document, _unset) ? this.document : document as String?,
+      address: identical(address, _unset) ? this.address : address as String?,
+      notes: identical(notes, _unset) ? this.notes : notes as String?,
       createdAt: createdAt,
     );
   }
 
   Map<String, dynamic> toSyncPayload() {
     return {
+      'id': id,
       'user_id': userId,
       'name': name,
-      if (phone != null) 'phone': phone,
-      if (email != null) 'email': email,
-      if (document != null) 'document': document,
-      if (address != null) 'address': address,
-      if (notes != null) 'notes': notes,
+      'phone': phone,
+      'email': email,
+      'document': document,
+      'address': address,
+      'notes': notes,
       if (createdAt != null) 'created_at': createdAt,
     };
   }

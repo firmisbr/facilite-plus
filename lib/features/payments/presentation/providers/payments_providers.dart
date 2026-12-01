@@ -19,7 +19,7 @@ final paymentsRepositoryProvider = Provider<PaymentsRepository>((ref) {
 final allPaymentsForUserProvider = StreamProvider<List<Payment>>((ref) {
   final userId = ref.watch(currentUserIdProvider);
   if (userId == null) {
-    return const Stream.empty();
+    return Stream.value(const <Payment>[]);
   }
   return ref.watch(paymentsRepositoryProvider).watchAllForUser(userId);
 });

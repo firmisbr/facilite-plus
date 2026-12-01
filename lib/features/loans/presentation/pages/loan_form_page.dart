@@ -369,12 +369,24 @@ class _LoanFormPageState extends ConsumerState<LoanFormPage> {
                         const TextInputType.numberWithOptions(decimal: true),
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  AppTextField(
-                    controller: _dueDateController,
-                    label: 'Data do 1º vencimento',
-                    readOnly: true,
-                    onTap: _pickDueDate,
-                    suffixIcon: const Icon(Icons.calendar_today_outlined),
+                  ListenableBuilder(
+                    listenable: _installmentsController,
+                    builder: (context, _) {
+                      final single = int.tryParse(
+                            _installmentsController.text.trim(),
+                          ) ==
+                          1;
+                      return AppTextField(
+                        controller: _dueDateController,
+                        label: single
+                            ? 'Data de pagamento'
+                            : 'Data do 1º vencimento',
+                        readOnly: true,
+                        onTap: _pickDueDate,
+                        suffixIcon:
+                            const Icon(Icons.calendar_today_outlined),
+                      );
+                    },
                   ),
                   const SizedBox(height: AppSpacing.md),
                   DropdownButtonFormField<String>(

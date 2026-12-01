@@ -353,7 +353,7 @@ class SyncService {
       case SyncOperationType.insert:
       case SyncOperationType.update:
         payload['id'] = item.entityId;
-        await table.upsert(payload);
+        await table.upsert(payload, defaultToNull: false);
       case SyncOperationType.delete:
         await table.delete().eq('id', item.entityId);
     }

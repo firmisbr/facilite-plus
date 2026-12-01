@@ -195,6 +195,7 @@ class _LoanDetailPageState extends ConsumerState<LoanDetailPage> {
             icon: const Icon(LucideIcons.trash_2, size: 22),
             onPressed: _confirmDelete,
           ),
+          const SizedBox(width: AppSpacing.sm),
         ],
       ),
       body: DecoratedBox(

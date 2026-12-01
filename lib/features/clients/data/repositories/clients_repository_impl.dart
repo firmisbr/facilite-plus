@@ -38,6 +38,13 @@ class ClientsRepositoryImpl extends SyncableRepository
   }
 
   @override
+  Stream<Client?> watchById(String id) {
+    return (_db.select(_db.clientsTable)..where((c) => c.id.equals(id)))
+        .watchSingleOrNull()
+        .map((row) => row == null ? null : _mapRow(row));
+  }
+
+  @override
   Future<Client?> findByDocumentOrPhone({
     required String userId,
     String? document,
@@ -94,13 +101,15 @@ class ClientsRepositoryImpl extends SyncableRepository
   }) async {
     final id = _uuid.v4();
     final createdAt = DateTime.now().toUtc().toIso8601String();
+    final normalizedPhone = _digitsOnly(phone);
+    final normalizedDocument = _digitsOnly(document);
     final client = Client(
       id: id,
       userId: userId,
       name: name,
-      phone: phone,
+      phone: normalizedPhone,
       email: email,
-      document: document,
+      document: normalizedDocument,
       address: address,
       notes: notes,
       createdAt: createdAt,
@@ -111,9 +120,9 @@ class ClientsRepositoryImpl extends SyncableRepository
             id: id,
             userId: userId,
             name: name,
-            phone: Value(phone),
+            phone: Value(normalizedPhone),
             email: Value(email),
-            document: Value(document),
+            document: Value(normalizedDocument),
             address: Value(address),
             notes: Value(notes),
             createdAt: Value(createdAt),
@@ -132,26 +141,32 @@ class ClientsRepositoryImpl extends SyncableRepository
 
   @override
   Future<Client> update(Client client) async {
-    await (_db.update(_db.clientsTable)..where((c) => c.id.equals(client.id)))
+    final updated = client.copyWith(
+      phone: _digitsOnly(client.phone),
+      document: _digitsOnly(client.document),
+    );
+
+    await (_db.update(_db.clientsTable)..where((c) => c.id.equals(updated.id)))
         .write(
       ClientsTableCompanion(
-        name: Value(client.name),
-        phone: Value(client.phone),
-        email: Value(client.email),
-        document: Value(client.document),
-        address: Value(client.address),
-        notes: Value(client.notes),
+        userId: Value(updated.userId),
+        name: Value(updated.name),
+        phone: Value(updated.phone),
+        email: Value(updated.email),
+        document: Value(updated.document),
+        address: Value(updated.address),
+        notes: Value(updated.notes),
       ),
     );
 
     await enqueueSync(
       entityType: SyncEntityType.client,
-      entityId: client.id,
+      entityId: updated.id,
       operation: SyncOperationType.update,
-      payload: client.toSyncPayload(),
+      payload: updated.toSyncPayload(),
     );
 
-    return client;
+    return updated;
   }
 
   @override

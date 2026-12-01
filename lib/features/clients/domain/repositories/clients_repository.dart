@@ -5,6 +5,8 @@ abstract class ClientsRepository {
 
   Future<Client?> getById(String id);
 
+  Stream<Client?> watchById(String id);
+
   Future<Client?> findByDocumentOrPhone({
     required String userId,
     String? document,

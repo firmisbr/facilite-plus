@@ -14,9 +14,6 @@ final clientListEntriesProvider =
   final loans = ref.watch(allLoansProvider);
   final payments = ref.watch(allPaymentsForUserProvider);
 
-  if (clients.isLoading || loans.isLoading || payments.isLoading) {
-    return const AsyncValue.loading();
-  }
   if (clients.hasError) {
     return AsyncValue.error(clients.error!, clients.stackTrace!);
   }
@@ -25,6 +22,9 @@ final clientListEntriesProvider =
   }
   if (payments.hasError) {
     return AsyncValue.error(payments.error!, payments.stackTrace!);
+  }
+  if (!clients.hasValue || !loans.hasValue || !payments.hasValue) {
+    return const AsyncValue.loading();
   }
 
   final paymentList = payments.value ?? [];
