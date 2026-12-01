@@ -3,7 +3,7 @@
 /// VersÃ£o do app (fonte: `pubspec.yaml` via build nativo).
 abstract final class AppVersion {
   /// Fallback sÃ­ncrono â€” manter igual ao campo `version` do pubspec.
-  static const fallback = '1.5.8';
+  static const fallback = '1.6.0';
 
   static Future<String> resolve() async {
     try {
