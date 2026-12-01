@@ -35,4 +35,15 @@ void main() {
     expect(copy.title, contains('2 parcelas'));
     expect(copy.title, contains('R\$'));
   });
+
+  test('mensagem de atualização inclui versão', () {
+    final copy = NotificationMessages.updateAvailable(
+      version: '1.5.8',
+      changelog: '- Correção de bugs',
+    );
+
+    expect(copy.title, contains('1.5.8'));
+    expect(copy.body, contains('Toque para atualizar'));
+    expect(copy.body, contains('Correção de bugs'));
+  });
 }

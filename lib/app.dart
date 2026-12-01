@@ -19,6 +19,7 @@ class FacilitePlusApp extends ConsumerWidget {
     ref.watch(appDatabaseProvider);
     ref.watch(syncCoordinatorProvider);
     ref.watch(notificationCoordinatorProvider);
+    ref.watch(notificationTapRouterProvider);
 
     return MaterialApp.router(
       title: 'Facilite Plus',

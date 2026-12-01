@@ -66,6 +66,21 @@ abstract final class NotificationMessages {
     );
   }
 
+  static NotificationCopy updateAvailable({
+    required String version,
+    String? changelog,
+  }) {
+    final notes = changelog?.trim();
+    final body = (notes != null && notes.isNotEmpty)
+        ? 'Nova versão $version disponível. Toque para atualizar.\n$notes'
+        : 'Nova versão $version disponível. Toque para baixar e instalar.';
+    return NotificationCopy(
+      title: 'Atualização disponível · v$version',
+      body: body,
+      summary: appName,
+    );
+  }
+
   static String _formatClientList(List<String> names, int totalCount) {
     if (names.isEmpty) return '$totalCount cliente(s)';
     if (names.length == 1 && totalCount == 1) return names.first;

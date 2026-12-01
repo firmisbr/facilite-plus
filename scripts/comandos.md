@@ -9,6 +9,18 @@ Executa o fluxo completo: versão → build → GitHub Release → manifesto Sup
 
 ## Pré-requisito
 
+### Assinatura Android (obrigatório para OTA sem desinstalar)
+
+Na pasta `android/` devem existir (já no `.gitignore` — **não commitar**):
+
+- `android/key.properties` — senhas e alias  
+- `android/app/upload-keystore.jks` — keystore de release  
+
+Modelo: `android/key.properties.example`.  
+**Faça backup do `.jks` e das senhas.** Sem o mesmo keystore, o Android bloqueia atualização por cima.
+
+### Variáveis de release
+
 O arquivo `.env.release` deve existir na raiz com as variáveis abaixo.  
 Copie `.env.release.example` como base:
 

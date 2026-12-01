@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
 
+import '../../features/update/presentation/providers/update_providers.dart';
 import '../../shared/widgets/sync_feedback.dart';
 import '../supabase/supabase_providers.dart';
 import 'sync_providers.dart';
@@ -67,6 +68,7 @@ class SyncCoordinator with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed &&
         _ref.read(sessionProvider).valueOrNull != null) {
       unawaited(_runSync(force: _queueHasWork()));
+      _ref.invalidate(updateCheckProvider);
     }
   }
 
