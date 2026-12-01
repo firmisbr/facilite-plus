@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'features/settings/domain/daily_loan_sunday_policy.dart';
 import 'services/notifications/local_notification_service.dart';
+import 'services/notifications/update_background_work.dart';
 import 'services/supabase/supabase_service.dart';
 
 Future<void> bootstrap() async {
@@ -15,6 +16,7 @@ Future<void> bootstrap() async {
   await _hydrateDailyLoanSundayPolicy();
   await LocalNotificationService.ensureInitialized();
   await initializeSupabase();
+  await UpdateBackgroundWork.setup();
 }
 
 Future<void> _hydrateDailyLoanSundayPolicy() async {

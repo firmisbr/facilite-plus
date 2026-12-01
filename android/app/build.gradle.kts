@@ -15,7 +15,8 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace = "com.firmis.facilite_plus"
-    compileSdk = flutter.compileSdkVersion
+    // permission_handler_android exige compileSdk 37+
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

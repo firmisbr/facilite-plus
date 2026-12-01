@@ -7,8 +7,8 @@ import '../../../../shared/widgets/floating_notched_nav_bar.dart';
 import '../../../../core/theme/app_decorations.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../services/notifications/installment_due_scanner.dart';
-import '../../../../services/notifications/local_notification_service.dart';
 import '../../../../services/notifications/notification_prefs.dart';
+import '../../../../services/permissions/app_permissions_service.dart';
 import '../../notification_reschedule.dart';
 import '../../../../services/notifications/notification_scheduler.dart';
 import '../providers/notification_providers.dart';
@@ -24,6 +24,7 @@ class NotificationSettingsPage extends ConsumerStatefulWidget {
 class _NotificationSettingsPageState
     extends ConsumerState<NotificationSettingsPage> {
   NotificationPrefs? _prefs;
+  AppPermissionsSnapshot? _permSnapshot;
   bool _loading = true;
   bool _saving = false;
 
@@ -35,9 +36,11 @@ class _NotificationSettingsPageState
 
   Future<void> _load() async {
     final prefs = await NotificationPrefs.load();
+    final perms = await AppPermissionsService.evaluate();
     if (!mounted) return;
     setState(() {
       _prefs = prefs;
+      _permSnapshot = perms;
       _loading = false;
     });
   }
@@ -69,22 +72,29 @@ class _NotificationSettingsPageState
   }
 
   Future<void> _requestPermissions() async {
-    final ok = await LocalNotificationService.requestPermissions();
+    final snapshot = await AppPermissionsService.requestAll();
+    await _load();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          ok
-              ? 'Permissão de notificações concedida'
-              : 'Permissão negada — ative nas configurações do celular',
+          snapshot.allReady
+              ? 'Todas as permissões necessárias estão ativas'
+              : 'Ainda falta alguma permissão — use o botão abaixo ou '
+                  'as configurações do Android',
         ),
+        duration: const Duration(seconds: 5),
       ),
     );
   }
 
+  Future<void> _openSystemSettings() async {
+    await AppPermissionsService.openSystemSettings();
+  }
+
   Future<void> _testNotification() async {
-    final ok = await LocalNotificationService.requestPermissions();
-    if (!ok && mounted) {
+    final snapshot = await AppPermissionsService.requestAll();
+    if (!snapshot.notificationsGranted && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Ative as notificações para receber lembretes'),
@@ -134,9 +144,10 @@ class _NotificationSettingsPageState
                           children: [
                             _HintCard(
                               child: Text(
-                                'Os lembretes usam os dados do aparelho. '
-                                'Ao abrir o app, o cronograma dos próximos '
-                                '14 dias é atualizado.',
+                                'Os lembretes e avisos de atualização usam os '
+                                'dados do aparelho e checagens em segundo '
+                                'plano. Conceda todas as permissões abaixo '
+                                'para funcionarem com o app fechado.',
                                 style: Theme.of(context)
                                     .textTheme
                                     .bodySmall
@@ -198,14 +209,33 @@ class _NotificationSettingsPageState
                                   : null,
                             ),
                             const SizedBox(height: AppSpacing.lg),
-                            _SectionLabel(title: 'Permissões'),
+                            _SectionLabel(title: 'Permissões em tempo real'),
                             const SizedBox(height: AppSpacing.sm),
+                            if (_permSnapshot != null && !_permSnapshot!.allReady)
+                              _HintCard(
+                                child: Text(
+                                  'Falta: ${_permSnapshot!.missingLabels.join(' · ')}',
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .bodySmall
+                                      ?.copyWith(height: 1.35),
+                                ),
+                              ),
+                            if (_permSnapshot != null && !_permSnapshot!.allReady)
+                              const SizedBox(height: AppSpacing.sm),
                             _ActionTile(
                               icon: LucideIcons.shield_check,
-                              title: 'Permitir notificações',
+                              title: 'Conceder todas as permissões',
                               subtitle:
-                                  'Necessário no Android 13+ e para alarmes exatos',
+                                  'Notificações, alarmes, bateria e instalação de APK',
                               onTap: _requestPermissions,
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                            _ActionTile(
+                              icon: LucideIcons.settings,
+                              title: 'Abrir configurações do app',
+                              subtitle: 'Se o Android não mostrar o pedido de novo',
+                              onTap: _openSystemSettings,
                             ),
                             const SizedBox(height: AppSpacing.sm),
                             OutlinedButton.icon(

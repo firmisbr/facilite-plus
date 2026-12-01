@@ -7,6 +7,7 @@ import 'core/theme/app_theme.dart';
 import 'core/theme/theme_mode_provider.dart';
 import 'features/notifications/presentation/providers/notification_providers.dart';
 import 'services/database/drift/drift_providers.dart';
+import 'services/permissions/app_permissions_coordinator.dart';
 import 'services/sync/sync_coordinator.dart';
 
 class FacilitePlusApp extends ConsumerWidget {
@@ -20,6 +21,7 @@ class FacilitePlusApp extends ConsumerWidget {
     ref.watch(syncCoordinatorProvider);
     ref.watch(notificationCoordinatorProvider);
     ref.watch(notificationTapRouterProvider);
+    ref.watch(appPermissionsCoordinatorProvider);
 
     return MaterialApp.router(
       title: 'Facilite Plus',

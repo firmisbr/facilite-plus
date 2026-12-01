@@ -13,6 +13,7 @@ import '../../../update/presentation/providers/update_providers.dart';
 import '../../../../services/notifications/local_notification_service.dart';
 import '../../../../services/notifications/installment_due_scanner.dart';
 import '../../../../services/notifications/notification_prefs.dart';
+import '../../../../services/notifications/update_background_work.dart';
 import '../../notification_reschedule.dart';
 
 final notificationPrefsProvider =
@@ -34,6 +35,7 @@ final notificationCoordinatorProvider = Provider<void>((ref) {
       LocalNotificationService.ensureInitialized().then((_) {
         rescheduleLoanNotificationsFromRef(ref);
         ref.invalidate(updateCheckProvider);
+        unawaited(UpdateBackgroundWork.ensureScheduled());
       });
     }
   });
