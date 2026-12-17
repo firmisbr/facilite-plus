@@ -1321,6 +1321,17 @@ class $PaymentsTableTable extends PaymentsTable
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _lateFeeMeta = const VerificationMeta(
+    'lateFee',
+  );
+  @override
+  late final GeneratedColumn<String> lateFee = GeneratedColumn<String>(
+    'late_fee',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -1340,6 +1351,7 @@ class $PaymentsTableTable extends PaymentsTable
     installmentNumber,
     paymentDate,
     method,
+    lateFee,
     createdAt,
   ];
   @override
@@ -1399,6 +1411,12 @@ class $PaymentsTableTable extends PaymentsTable
         method.isAcceptableOrUnknown(data['method']!, _methodMeta),
       );
     }
+    if (data.containsKey('late_fee')) {
+      context.handle(
+        _lateFeeMeta,
+        lateFee.isAcceptableOrUnknown(data['late_fee']!, _lateFeeMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -1438,6 +1456,10 @@ class $PaymentsTableTable extends PaymentsTable
         DriftSqlType.string,
         data['${effectivePrefix}method'],
       ),
+      lateFee: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}late_fee'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}created_at'],
@@ -1459,6 +1481,7 @@ class PaymentsTableData extends DataClass
   final int? installmentNumber;
   final String? paymentDate;
   final String? method;
+  final String? lateFee;
   final String? createdAt;
   const PaymentsTableData({
     required this.id,
@@ -1467,6 +1490,7 @@ class PaymentsTableData extends DataClass
     this.installmentNumber,
     this.paymentDate,
     this.method,
+    this.lateFee,
     this.createdAt,
   });
   @override
@@ -1483,6 +1507,9 @@ class PaymentsTableData extends DataClass
     }
     if (!nullToAbsent || method != null) {
       map['method'] = Variable<String>(method);
+    }
+    if (!nullToAbsent || lateFee != null) {
+      map['late_fee'] = Variable<String>(lateFee);
     }
     if (!nullToAbsent || createdAt != null) {
       map['created_at'] = Variable<String>(createdAt);
@@ -1504,6 +1531,9 @@ class PaymentsTableData extends DataClass
       method: method == null && nullToAbsent
           ? const Value.absent()
           : Value(method),
+      lateFee: lateFee == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lateFee),
       createdAt: createdAt == null && nullToAbsent
           ? const Value.absent()
           : Value(createdAt),
@@ -1522,6 +1552,7 @@ class PaymentsTableData extends DataClass
       installmentNumber: serializer.fromJson<int?>(json['installmentNumber']),
       paymentDate: serializer.fromJson<String?>(json['paymentDate']),
       method: serializer.fromJson<String?>(json['method']),
+      lateFee: serializer.fromJson<String?>(json['lateFee']),
       createdAt: serializer.fromJson<String?>(json['createdAt']),
     );
   }
@@ -1535,6 +1566,7 @@ class PaymentsTableData extends DataClass
       'installmentNumber': serializer.toJson<int?>(installmentNumber),
       'paymentDate': serializer.toJson<String?>(paymentDate),
       'method': serializer.toJson<String?>(method),
+      'lateFee': serializer.toJson<String?>(lateFee),
       'createdAt': serializer.toJson<String?>(createdAt),
     };
   }
@@ -1546,6 +1578,7 @@ class PaymentsTableData extends DataClass
     Value<int?> installmentNumber = const Value.absent(),
     Value<String?> paymentDate = const Value.absent(),
     Value<String?> method = const Value.absent(),
+    Value<String?> lateFee = const Value.absent(),
     Value<String?> createdAt = const Value.absent(),
   }) => PaymentsTableData(
     id: id ?? this.id,
@@ -1556,6 +1589,7 @@ class PaymentsTableData extends DataClass
         : this.installmentNumber,
     paymentDate: paymentDate.present ? paymentDate.value : this.paymentDate,
     method: method.present ? method.value : this.method,
+    lateFee: lateFee.present ? lateFee.value : this.lateFee,
     createdAt: createdAt.present ? createdAt.value : this.createdAt,
   );
   PaymentsTableData copyWithCompanion(PaymentsTableCompanion data) {
@@ -1570,6 +1604,7 @@ class PaymentsTableData extends DataClass
           ? data.paymentDate.value
           : this.paymentDate,
       method: data.method.present ? data.method.value : this.method,
+      lateFee: data.lateFee.present ? data.lateFee.value : this.lateFee,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -1583,6 +1618,7 @@ class PaymentsTableData extends DataClass
           ..write('installmentNumber: $installmentNumber, ')
           ..write('paymentDate: $paymentDate, ')
           ..write('method: $method, ')
+          ..write('lateFee: $lateFee, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -1596,6 +1632,7 @@ class PaymentsTableData extends DataClass
     installmentNumber,
     paymentDate,
     method,
+    lateFee,
     createdAt,
   );
   @override
@@ -1608,6 +1645,7 @@ class PaymentsTableData extends DataClass
           other.installmentNumber == this.installmentNumber &&
           other.paymentDate == this.paymentDate &&
           other.method == this.method &&
+          other.lateFee == this.lateFee &&
           other.createdAt == this.createdAt);
 }
 
@@ -1618,6 +1656,7 @@ class PaymentsTableCompanion extends UpdateCompanion<PaymentsTableData> {
   final Value<int?> installmentNumber;
   final Value<String?> paymentDate;
   final Value<String?> method;
+  final Value<String?> lateFee;
   final Value<String?> createdAt;
   final Value<int> rowid;
   const PaymentsTableCompanion({
@@ -1627,6 +1666,7 @@ class PaymentsTableCompanion extends UpdateCompanion<PaymentsTableData> {
     this.installmentNumber = const Value.absent(),
     this.paymentDate = const Value.absent(),
     this.method = const Value.absent(),
+    this.lateFee = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -1637,6 +1677,7 @@ class PaymentsTableCompanion extends UpdateCompanion<PaymentsTableData> {
     this.installmentNumber = const Value.absent(),
     this.paymentDate = const Value.absent(),
     this.method = const Value.absent(),
+    this.lateFee = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -1649,6 +1690,7 @@ class PaymentsTableCompanion extends UpdateCompanion<PaymentsTableData> {
     Expression<int>? installmentNumber,
     Expression<String>? paymentDate,
     Expression<String>? method,
+    Expression<String>? lateFee,
     Expression<String>? createdAt,
     Expression<int>? rowid,
   }) {
@@ -1659,6 +1701,7 @@ class PaymentsTableCompanion extends UpdateCompanion<PaymentsTableData> {
       if (installmentNumber != null) 'installment_number': installmentNumber,
       if (paymentDate != null) 'payment_date': paymentDate,
       if (method != null) 'method': method,
+      if (lateFee != null) 'late_fee': lateFee,
       if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -1671,6 +1714,7 @@ class PaymentsTableCompanion extends UpdateCompanion<PaymentsTableData> {
     Value<int?>? installmentNumber,
     Value<String?>? paymentDate,
     Value<String?>? method,
+    Value<String?>? lateFee,
     Value<String?>? createdAt,
     Value<int>? rowid,
   }) {
@@ -1681,6 +1725,7 @@ class PaymentsTableCompanion extends UpdateCompanion<PaymentsTableData> {
       installmentNumber: installmentNumber ?? this.installmentNumber,
       paymentDate: paymentDate ?? this.paymentDate,
       method: method ?? this.method,
+      lateFee: lateFee ?? this.lateFee,
       createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
     );
@@ -1707,6 +1752,9 @@ class PaymentsTableCompanion extends UpdateCompanion<PaymentsTableData> {
     if (method.present) {
       map['method'] = Variable<String>(method.value);
     }
+    if (lateFee.present) {
+      map['late_fee'] = Variable<String>(lateFee.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<String>(createdAt.value);
     }
@@ -1725,6 +1773,7 @@ class PaymentsTableCompanion extends UpdateCompanion<PaymentsTableData> {
           ..write('installmentNumber: $installmentNumber, ')
           ..write('paymentDate: $paymentDate, ')
           ..write('method: $method, ')
+          ..write('lateFee: $lateFee, ')
           ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -4319,6 +4368,7 @@ typedef $$PaymentsTableTableCreateCompanionBuilder =
       Value<int?> installmentNumber,
       Value<String?> paymentDate,
       Value<String?> method,
+      Value<String?> lateFee,
       Value<String?> createdAt,
       Value<int> rowid,
     });
@@ -4330,6 +4380,7 @@ typedef $$PaymentsTableTableUpdateCompanionBuilder =
       Value<int?> installmentNumber,
       Value<String?> paymentDate,
       Value<String?> method,
+      Value<String?> lateFee,
       Value<String?> createdAt,
       Value<int> rowid,
     });
@@ -4397,6 +4448,11 @@ class $$PaymentsTableTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get lateFee => $composableBuilder(
+    column: $table.lateFee,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnFilters(column),
@@ -4460,6 +4516,11 @@ class $$PaymentsTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get lateFee => $composableBuilder(
+    column: $table.lateFee,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -4516,6 +4577,9 @@ class $$PaymentsTableTableAnnotationComposer
 
   GeneratedColumn<String> get method =>
       $composableBuilder(column: $table.method, builder: (column) => column);
+
+  GeneratedColumn<String> get lateFee =>
+      $composableBuilder(column: $table.lateFee, builder: (column) => column);
 
   GeneratedColumn<String> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -4578,6 +4642,7 @@ class $$PaymentsTableTableTableManager
                 Value<int?> installmentNumber = const Value.absent(),
                 Value<String?> paymentDate = const Value.absent(),
                 Value<String?> method = const Value.absent(),
+                Value<String?> lateFee = const Value.absent(),
                 Value<String?> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PaymentsTableCompanion(
@@ -4587,6 +4652,7 @@ class $$PaymentsTableTableTableManager
                 installmentNumber: installmentNumber,
                 paymentDate: paymentDate,
                 method: method,
+                lateFee: lateFee,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -4598,6 +4664,7 @@ class $$PaymentsTableTableTableManager
                 Value<int?> installmentNumber = const Value.absent(),
                 Value<String?> paymentDate = const Value.absent(),
                 Value<String?> method = const Value.absent(),
+                Value<String?> lateFee = const Value.absent(),
                 Value<String?> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PaymentsTableCompanion.insert(
@@ -4607,6 +4674,7 @@ class $$PaymentsTableTableTableManager
                 installmentNumber: installmentNumber,
                 paymentDate: paymentDate,
                 method: method,
+                lateFee: lateFee,
                 createdAt: createdAt,
                 rowid: rowid,
               ),

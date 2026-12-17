@@ -5,8 +5,9 @@ import '../../../services/permissions/app_permissions_service.dart';
 /// Explica e dispara o pedido de permissões ao usuário.
 Future<bool?> showAppPermissionsDialog(
   BuildContext context,
-  AppPermissionsSnapshot snapshot,
-) {
+  AppPermissionsSnapshot snapshot, {
+  bool firstLaunch = false,
+}) {
   final missing = snapshot.missingLabels;
 
   return showDialog<bool>(
@@ -42,13 +43,14 @@ Future<bool?> showAppPermissionsDialog(
         ),
       ),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(ctx, false),
-          child: const Text('Depois'),
-        ),
+        if (!firstLaunch)
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Depois'),
+          ),
         FilledButton(
           onPressed: () => Navigator.pop(ctx, true),
-          child: const Text('Conceder agora'),
+          child: Text(firstLaunch ? 'Continuar' : 'Conceder agora'),
         ),
       ],
     ),

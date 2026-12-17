@@ -15,5 +15,6 @@ class PaymentsTable extends Table {
       integer().named('installment_number').nullable()();
   TextColumn get paymentDate => text().named('payment_date').nullable()();
   TextColumn get method => text().nullable()();
+  TextColumn get lateFee => text().named('late_fee').nullable()();
   TextColumn get createdAt => text().named('created_at').nullable()();
 }

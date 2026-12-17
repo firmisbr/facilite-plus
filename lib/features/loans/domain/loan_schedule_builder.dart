@@ -132,6 +132,7 @@ abstract final class LoanScheduleBuilder {
           paidAmount: status == LoanInstallmentStatus.paid ? preview.amount : 0,
           paymentId: paymentId,
           paidDate: paidDate,
+          lateFee: _lateFeeOf(direct),
         ),
       );
     }
@@ -223,6 +224,12 @@ abstract final class LoanScheduleBuilder {
   }
 
   static String amountToStorage(double value) => value.toStringAsFixed(2);
+
+  static double _lateFeeOf(Payment? payment) {
+    final raw = payment?.lateFee;
+    if (raw == null || raw.trim().isEmpty) return 0;
+    return LoanSimulator.parseAmount(raw) ?? 0;
+  }
 
   static DateTime? _paymentDate(Payment payment) {
     if (payment.paymentDate != null) {

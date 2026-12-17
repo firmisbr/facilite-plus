@@ -8,6 +8,7 @@ import '../../../../shared/providers/app_data_invalidation.dart';
 import '../../../../shared/widgets/attention_lucide_icon.dart';
 import '../../../../services/sync/sync_providers.dart';
 import '../../../payments/presentation/providers/payments_providers.dart';
+import '../../../settings/presentation/providers/late_fee_provider.dart';
 import '../../domain/loan_installment_status.dart';
 import '../../domain/loan_schedule_builder.dart';
 import '../../domain/loan_status_sync.dart';
@@ -43,8 +44,12 @@ class _LoanInstallmentCardState extends ConsumerState<LoanInstallmentCard> {
   }
 
   Future<void> _pay() async {
-    final paidOn = await PayInstallmentDialog.show(context, widget.item);
-    if (paidOn == null || !mounted) return;
+    final result = await PayInstallmentDialog.show(
+      context,
+      widget.item,
+      lateFeePerDay: ref.read(lateFeePerDayProvider),
+    );
+    if (result == null || !mounted) return;
 
     setState(() => _busy = true);
     try {
@@ -55,7 +60,10 @@ class _LoanInstallmentCardState extends ConsumerState<LoanInstallmentCard> {
         loanId: widget.loanId,
         installmentNumber: widget.item.number,
         amount: LoanScheduleBuilder.amountToStorage(widget.item.amount),
-        paymentDate: _formatIsoDate(paidOn),
+        paymentDate: _formatIsoDate(result.paidOn),
+        lateFee: result.lateFee > 0
+            ? LoanScheduleBuilder.amountToStorage(result.lateFee)
+            : null,
       );
       await LoanStatusSync.refresh(
         loansRepo: loansRepo,
@@ -179,6 +187,17 @@ class _LoanInstallmentCardState extends ConsumerState<LoanInstallmentCard> {
                       fontWeight: FontWeight.w500,
                     ),
                   ),
+                  if (item.lateFee > 0) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      'Juros de atraso ${LoanSimulator.formatMoney(item.lateFee)}',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            color: AppColors.warning,
+                            fontWeight: FontWeight.w700,
+                          ),
+                    ),
+                  ],
                 ],
               ],
             ),

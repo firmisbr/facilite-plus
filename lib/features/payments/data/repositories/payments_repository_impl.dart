@@ -77,6 +77,7 @@ class PaymentsRepositoryImpl extends SyncableRepository
     int? installmentNumber,
     String? paymentDate,
     String? method,
+    String? lateFee,
   }) async {
     final id = _uuid.v4();
     final createdAt = DateTime.now().toUtc().toIso8601String();
@@ -87,6 +88,7 @@ class PaymentsRepositoryImpl extends SyncableRepository
       installmentNumber: installmentNumber,
       paymentDate: paymentDate,
       method: method,
+      lateFee: lateFee,
       createdAt: createdAt,
     );
 
@@ -98,6 +100,7 @@ class PaymentsRepositoryImpl extends SyncableRepository
             installmentNumber: Value(installmentNumber),
             paymentDate: Value(paymentDate),
             method: Value(method),
+            lateFee: Value(lateFee),
             createdAt: Value(createdAt),
           ),
         );
@@ -118,6 +121,7 @@ class PaymentsRepositoryImpl extends SyncableRepository
     required int installmentNumber,
     required String amount,
     String? paymentDate,
+    String? lateFee,
   }) async {
     final existing =
         await getByLoanAndInstallment(loanId, installmentNumber);
@@ -131,6 +135,7 @@ class PaymentsRepositoryImpl extends SyncableRepository
       installmentNumber: installmentNumber,
       paymentDate: paymentDate ?? _todayIso(),
       method: 'parcela',
+      lateFee: lateFee,
     );
   }
 
@@ -153,6 +158,7 @@ class PaymentsRepositoryImpl extends SyncableRepository
         installmentNumber: Value(payment.installmentNumber),
         paymentDate: Value(payment.paymentDate),
         method: Value(payment.method),
+        lateFee: Value(payment.lateFee),
       ),
     );
 
@@ -197,6 +203,7 @@ class PaymentsRepositoryImpl extends SyncableRepository
       installmentNumber: row.installmentNumber,
       paymentDate: row.paymentDate,
       method: row.method,
+      lateFee: row.lateFee,
       createdAt: row.createdAt,
     );
   }

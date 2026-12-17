@@ -13,9 +13,10 @@ import '../supabase/supabase_providers.dart';
 import 'app_permissions_service.dart';
 
 const _lastPromptKey = 'app_permissions_prompt_ms';
+const _firstLaunchKey = 'app_permissions_requested_on_first_launch';
 const _promptCooldown = Duration(hours: 12);
 
-/// Pede permissões ao login e ao voltar ao app se algo ainda faltar.
+/// Pede permissões na primeira abertura e, depois, se algo ainda faltar.
 class AppPermissionsCoordinator with WidgetsBindingObserver {
   AppPermissionsCoordinator(this._ref);
 
@@ -25,6 +26,9 @@ class AppPermissionsCoordinator with WidgetsBindingObserver {
 
   void start() {
     WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(_requestOnFirstLaunch());
+    });
 
     _ref.listen(sessionProvider, (previous, next) {
       final isLoggedIn = next.valueOrNull != null;
@@ -38,13 +42,7 @@ class AppPermissionsCoordinator with WidgetsBindingObserver {
       }
     });
 
-    final session = _ref.read(sessionProvider).valueOrNull;
-    if (session != null) {
-      _hadSession = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        unawaited(_ensureRealtimePermissions(promptIfMissing: true));
-      });
-    }
+    _hadSession = _ref.read(sessionProvider).valueOrNull != null;
   }
 
   void dispose() {
@@ -56,6 +54,53 @@ class AppPermissionsCoordinator with WidgetsBindingObserver {
     if (state != AppLifecycleState.resumed) return;
     if (!_hadSession || _ref.read(sessionProvider).valueOrNull == null) return;
     unawaited(_ensureRealtimePermissions(promptIfMissing: false));
+  }
+
+  /// Primeira abertura após instalar: explica e dispara os diálogos do sistema.
+  Future<void> _requestOnFirstLaunch() async {
+    if (_busy) return;
+    _busy = true;
+    var alreadyRequested = false;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      alreadyRequested = prefs.getBool(_firstLaunchKey) == true;
+      if (!alreadyRequested) {
+        final ctx = await _waitForContext();
+        if (ctx == null || !ctx.mounted) {
+          await AppPermissionsService.requestAll();
+        } else {
+          final snapshot = await AppPermissionsService.evaluate();
+          if (!ctx.mounted) {
+            await AppPermissionsService.requestAll();
+          } else if (!snapshot.allReady) {
+            await showAppPermissionsDialog(ctx, snapshot, firstLaunch: true);
+            await AppPermissionsService.requestAll();
+          }
+        }
+        await prefs.setBool(_firstLaunchKey, true);
+        await _markPromptShown();
+      }
+      await _afterPermissionsReady();
+    } finally {
+      _busy = false;
+    }
+
+    if (alreadyRequested && _ref.read(sessionProvider).valueOrNull != null) {
+      await _ensureRealtimePermissions(promptIfMissing: true);
+    }
+  }
+
+  Future<BuildContext?> _waitForContext() async {
+    for (var attempt = 0; attempt < 10; attempt++) {
+      final ctx = _ref
+          .read(goRouterProvider)
+          .routerDelegate
+          .navigatorKey
+          .currentContext;
+      if (ctx != null && ctx.mounted) return ctx;
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    }
+    return null;
   }
 
   Future<void> _ensureRealtimePermissions({required bool promptIfMissing}) async {

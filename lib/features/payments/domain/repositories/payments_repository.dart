@@ -18,6 +18,7 @@ abstract class PaymentsRepository {
     int? installmentNumber,
     String? paymentDate,
     String? method,
+    String? lateFee,
   });
 
   Future<Payment> payInstallment({
@@ -25,6 +26,7 @@ abstract class PaymentsRepository {
     required int installmentNumber,
     required String amount,
     String? paymentDate,
+    String? lateFee,
   });
 
   Future<void> undoInstallment(String loanId, int installmentNumber);

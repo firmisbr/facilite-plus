@@ -18,6 +18,7 @@ class LoanInstallmentItem {
     this.paidAmount = 0,
     this.paymentId,
     this.paidDate,
+    this.lateFee = 0,
   });
 
   final int number;
@@ -27,6 +28,7 @@ class LoanInstallmentItem {
   final double paidAmount;
   final String? paymentId;
   final DateTime? paidDate;
+  final double lateFee;
 
   bool get isPaid => status == LoanInstallmentStatus.paid;
   bool get canPay => !isPaid;

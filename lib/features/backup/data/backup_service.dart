@@ -333,6 +333,7 @@ class BackupService {
         'installment_number': row.installmentNumber,
         'payment_date': row.paymentDate,
         'method': row.method,
+        'late_fee': row.lateFee,
         'created_at': row.createdAt,
       };
 
@@ -377,6 +378,7 @@ class BackupService {
       installmentNumber: Value(_readInt(raw['installment_number'])),
       paymentDate: Value(raw['payment_date'] as String?),
       method: Value(raw['method'] as String?),
+      lateFee: Value(raw['late_fee'] as String?),
       createdAt: Value(raw['created_at'] as String?),
     );
   }

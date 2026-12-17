@@ -176,6 +176,7 @@ class SyncService {
             installmentNumber: Value(row['installment_number'] as int?),
             paymentDate: Value(row['payment_date'] as String?),
             method: Value(row['method'] as String?),
+            lateFee: Value(row['late_fee'] as String?),
             createdAt: Value(_formatRemoteDate(row['created_at'])),
           ),
           onConflict: DoUpdate(
@@ -184,6 +185,7 @@ class SyncService {
               installmentNumber: Value(row['installment_number'] as int?),
               paymentDate: Value(row['payment_date'] as String?),
               method: Value(row['method'] as String?),
+              lateFee: Value(row['late_fee'] as String?),
               createdAt: Value(_formatRemoteDate(row['created_at'])),
             ),
             target: [_db.paymentsTable.id],
