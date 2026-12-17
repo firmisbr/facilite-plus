@@ -39,7 +39,7 @@
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data
-                    android:scheme="com.firmis.facilite_plus"
+                    android:scheme="com.firmis.faciliteplus"
                     android:host="reset-password"/>
             </intent-filter>
         </activity>

@@ -46,7 +46,7 @@ class AdminLoanDetailPage extends ConsumerWidget {
               if (bundle == null || bundle.detail == null) {
                 return const Center(
                   child: AppEmptyState(
-                    icon: LucideIcons.circle_alert,
+                    icon: LucideIcons.circle_exclamation_point,
                     title: 'Dados incompletos',
                     subtitle:
                         'Empréstimo sem cronograma (parcelas, juros ou vencimento).',

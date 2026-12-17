@@ -104,7 +104,7 @@ class _LoanDeleteProgressViewState extends State<LoanDeleteProgressView>
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(
-                            LucideIcons.circle_alert,
+                            LucideIcons.circle_exclamation_point,
                             size: 48,
                             color: AppColors.error,
                           ),

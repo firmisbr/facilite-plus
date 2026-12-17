@@ -4,7 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../services/supabase/supabase_service.dart';
 
 /// Deep link para redefinição de senha (configure no Supabase → Auth → URL).
-const kPasswordResetRedirect = 'com.firmis.facilite_plus://reset-password';
+const kPasswordResetRedirect = 'com.firmis.faciliteplus://reset-password';
 
 class AuthState {
   const AuthState({

@@ -329,7 +329,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
               child: Padding(
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 child: AppEmptyState(
-                  icon: LucideIcons.circle_alert,
+                  icon: LucideIcons.circle_exclamation_point,
                   title: 'Erro ao carregar',
                   subtitle: e.toString(),
                 ),
@@ -1324,7 +1324,7 @@ class _DashboardAlertCard extends StatelessWidget {
             padding: const EdgeInsets.all(AppSpacing.sm),
             decoration: AppDecorations.iconBadge(color: AppColors.error),
             child: const AttentionLucideIcon(
-              icon: LucideIcons.triangle_alert,
+              icon: LucideIcons.triangle_exclamation_point,
               size: 22,
               color: AppColors.error,
             ),
@@ -1469,7 +1469,7 @@ class _UpcomingDueTile extends StatelessWidget {
             decoration: AppDecorations.iconBadge(color: accent),
             child: isOverdue
                 ? AttentionLucideIcon(
-                    icon: LucideIcons.triangle_alert,
+                    icon: LucideIcons.triangle_exclamation_point,
                     size: 20,
                     color: accent,
                   )

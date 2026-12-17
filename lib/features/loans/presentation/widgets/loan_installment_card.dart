@@ -355,7 +355,7 @@ class _InstallmentStatusBadge extends StatelessWidget {
           color: color,
         ),
       LoanInstallmentStatus.overdue => AttentionLucideIcon(
-          icon: LucideIcons.triangle_alert,
+          icon: LucideIcons.triangle_exclamation_point,
           color: color,
           size: 22,
         ),
@@ -377,7 +377,7 @@ class _StatusChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final icon = switch (style.status) {
       LoanInstallmentStatus.paid => LucideIcons.circle_check,
-      LoanInstallmentStatus.overdue => LucideIcons.triangle_alert,
+      LoanInstallmentStatus.overdue => LucideIcons.triangle_exclamation_point,
       LoanInstallmentStatus.pending when style.isDueToday => LucideIcons.bell,
       LoanInstallmentStatus.pending => LucideIcons.clock,
     };

@@ -183,16 +183,32 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                 // ── Segurança ────────────────────────────────────────────
                 _SectionLabel(label: 'Segurança'),
                 const SizedBox(height: AppSpacing.sm),
+                FilledButton.icon(
+                  onPressed: ctrlState.isSaving
+                      ? null
+                      : () => _showChangePasswordDialog(context),
+                  icon: const Icon(LucideIcons.key_round, size: 18),
+                  label: const Text('Definir nova senha'),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  'Como você já está logado, pode criar uma senha nova aqui '
+                  'e usar a mesma no Windows.',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: context.appTheme.textSecondary,
+                      ),
+                ),
+                const SizedBox(height: AppSpacing.md),
                 OutlinedButton.icon(
                   onPressed: ctrlState.isSaving || email.isEmpty
                       ? null
                       : () => ctrl.sendPasswordReset(email),
-                  icon: const Icon(LucideIcons.key_round, size: 18),
-                  label: const Text('Alterar senha por e-mail'),
+                  icon: const Icon(LucideIcons.mail, size: 18),
+                  label: const Text('Enviar link por e-mail'),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 Text(
-                  'Enviaremos um link de redefinição para $displayEmail.',
+                  'Alternativa se o app não estiver aberto. Abra o e-mail neste aparelho.',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: context.appTheme.textSecondary,
                       ),
@@ -203,6 +219,101 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
         ),
       ),
     );
+  }
+
+  Future<void> _showChangePasswordDialog(BuildContext context) async {
+    final formKey = GlobalKey<FormState>();
+    final passwordController = TextEditingController();
+    final confirmController = TextEditingController();
+    var obscurePassword = true;
+    var obscureConfirm = true;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (ctx, setLocal) {
+            return AlertDialog(
+              title: const Text('Nova senha'),
+              content: Form(
+                key: formKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextFormField(
+                      controller: passwordController,
+                      obscureText: obscurePassword,
+                      decoration: InputDecoration(
+                        labelText: 'Nova senha',
+                        suffixIcon: IconButton(
+                          onPressed: () => setLocal(
+                            () => obscurePassword = !obscurePassword,
+                          ),
+                          icon: Icon(
+                            obscurePassword
+                                ? LucideIcons.eye
+                                : LucideIcons.eye_off,
+                          ),
+                        ),
+                      ),
+                      validator: (v) {
+                        if (v == null || v.trim().length < 6) {
+                          return 'Mínimo 6 caracteres';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    TextFormField(
+                      controller: confirmController,
+                      obscureText: obscureConfirm,
+                      decoration: InputDecoration(
+                        labelText: 'Confirmar senha',
+                        suffixIcon: IconButton(
+                          onPressed: () => setLocal(
+                            () => obscureConfirm = !obscureConfirm,
+                          ),
+                          icon: Icon(
+                            obscureConfirm
+                                ? LucideIcons.eye
+                                : LucideIcons.eye_off,
+                          ),
+                        ),
+                      ),
+                      validator: (v) {
+                        if (v != passwordController.text) {
+                          return 'As senhas não coincidem';
+                        }
+                        return null;
+                      },
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(ctx).pop(false),
+                  child: const Text('Cancelar'),
+                ),
+                FilledButton(
+                  onPressed: () {
+                    if (!formKey.currentState!.validate()) return;
+                    Navigator.of(ctx).pop(true);
+                  },
+                  child: const Text('Salvar'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+
+    final password = passwordController.text;
+    passwordController.dispose();
+    confirmController.dispose();
+    if (confirmed != true || !mounted) return;
+    await ref.read(profileControllerProvider.notifier).updatePassword(password);
   }
 
   String _initials(String? name, String email) {

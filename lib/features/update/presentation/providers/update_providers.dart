@@ -68,6 +68,16 @@ class DownloadNotifier extends StateNotifier<DownloadState> {
   DownloadNotifier() : super(const DownloadState());
 
   Future<void> downloadAndInstall(String apkUrl) async {
+    if (!Platform.isAndroid) {
+      state = const DownloadState(
+        phase: DownloadPhase.error,
+        errorMessage:
+            'No Windows, baixe a nova versão pelo pacote ZIP (ou instalador). '
+            'A instalação OTA de APK é só no Android.',
+      );
+      return;
+    }
+
     state = const DownloadState(phase: DownloadPhase.downloading, progress: 0);
 
     try {

@@ -162,7 +162,7 @@ class _ClientsListPageState extends ConsumerState<ClientsListPage> {
               child: Padding(
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 child: AppEmptyState(
-                  icon: LucideIcons.circle_alert,
+                  icon: LucideIcons.circle_exclamation_point,
                   title: 'Erro ao carregar',
                   subtitle: e.toString(),
                 ),
@@ -417,7 +417,7 @@ class _ClientsPortfolioCard extends StatelessWidget {
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: _ClientFilterStat(
-                    icon: LucideIcons.triangle_alert,
+                    icon: LucideIcons.triangle_exclamation_point,
                     label: 'Atraso',
                     count: counts.emAtraso,
                     color: AppColors.error,

@@ -136,7 +136,7 @@ class ReportsPortfolioTab extends StatelessWidget {
         if (overview.hasDelinquency)
           ReportSection(
             title: 'Inadimplência atual',
-            icon: LucideIcons.triangle_alert,
+            icon: LucideIcons.triangle_exclamation_point,
             child: ReportsAgingSection(
               aging: overview.aging,
               clients: overview.delinquentClients,

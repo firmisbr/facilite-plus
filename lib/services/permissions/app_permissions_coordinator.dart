@@ -1,5 +1,7 @@
 import 'dart:async' show unawaited;
+import 'dart:io' show Platform;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -24,9 +26,17 @@ class AppPermissionsCoordinator with WidgetsBindingObserver {
   bool _busy = false;
   bool _hadSession = false;
 
+  /// Diálogos de permissão do sistema (notificações, bateria, OTA) só no mobile.
+  static bool get _promptsSupported =>
+      !kIsWeb && (Platform.isAndroid || Platform.isIOS);
+
   void start() {
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_promptsSupported) {
+        unawaited(_afterPermissionsReady());
+        return;
+      }
       unawaited(_requestOnFirstLaunch());
     });
 
@@ -37,6 +47,10 @@ class AppPermissionsCoordinator with WidgetsBindingObserver {
       if (!isLoggedIn) return;
       if (!wasLoggedIn) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!_promptsSupported) {
+            unawaited(_afterPermissionsReady());
+            return;
+          }
           unawaited(_ensureRealtimePermissions(promptIfMissing: true));
         });
       }
@@ -52,12 +66,17 @@ class AppPermissionsCoordinator with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed) return;
+    if (!_promptsSupported) return;
     if (!_hadSession || _ref.read(sessionProvider).valueOrNull == null) return;
     unawaited(_ensureRealtimePermissions(promptIfMissing: false));
   }
 
   /// Primeira abertura após instalar: explica e dispara os diálogos do sistema.
   Future<void> _requestOnFirstLaunch() async {
+    if (!_promptsSupported) {
+      await _afterPermissionsReady();
+      return;
+    }
     if (_busy) return;
     _busy = true;
     var alreadyRequested = false;
@@ -104,6 +123,10 @@ class AppPermissionsCoordinator with WidgetsBindingObserver {
   }
 
   Future<void> _ensureRealtimePermissions({required bool promptIfMissing}) async {
+    if (!_promptsSupported) {
+      await _afterPermissionsReady();
+      return;
+    }
     if (_busy) return;
     _busy = true;
     try {

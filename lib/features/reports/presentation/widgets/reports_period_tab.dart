@@ -88,7 +88,7 @@ class ReportsPeriodTab extends StatelessWidget {
           if (snapshot.delinquentClients.isNotEmpty)
             ReportSection(
               title: 'Inadimplência no período',
-              icon: LucideIcons.triangle_alert,
+              icon: LucideIcons.triangle_exclamation_point,
               child: ReportsAgingSection(
                 aging: snapshot.aging,
                 clients: snapshot.delinquentClients,

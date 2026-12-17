@@ -140,7 +140,7 @@ class _AdminReportsPageState extends ConsumerState<AdminReportsPage> {
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (e, _) => Center(
               child: AppEmptyState(
-                icon: LucideIcons.circle_alert,
+                icon: LucideIcons.circle_exclamation_point,
                 title: 'Erro ao carregar',
                 subtitle: e.toString(),
               ),

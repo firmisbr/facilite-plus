@@ -60,7 +60,7 @@ class AdminUserOverviewPage extends ConsumerWidget {
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (e, _) => Center(
               child: AppEmptyState(
-                icon: LucideIcons.circle_alert,
+                icon: LucideIcons.circle_exclamation_point,
                 title: 'Erro ao carregar dados',
                 subtitle: e.toString(),
               ),

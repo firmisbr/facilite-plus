@@ -60,7 +60,7 @@ class DeleteLoansDialog extends StatelessWidget {
                           BorderRadius.circular(AppSpacing.radiusMd),
                     ),
                     child: const Icon(
-                      LucideIcons.trash_2,
+                      LucideIcons.trash,
                       color: AppColors.error,
                       size: 22,
                     ),
@@ -126,7 +126,7 @@ class DeleteLoansDialog extends StatelessWidget {
                         foregroundColor: Colors.white,
                       ),
                       onPressed: () => Navigator.pop(context, true),
-                      icon: const Icon(LucideIcons.trash_2, size: 18),
+                      icon: const Icon(LucideIcons.trash, size: 18),
                       label: Text(plural ? 'Excluir $count' : 'Excluir'),
                     ),
                   ),

@@ -202,7 +202,7 @@ class _AdminUsersPageState extends ConsumerState<AdminUsersPage> {
               child: Padding(
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 child: AppEmptyState(
-                  icon: LucideIcons.circle_alert,
+                  icon: LucideIcons.circle_exclamation_point,
                   title: 'Erro ao carregar usuários',
                   subtitle: e.toString(),
                 ),

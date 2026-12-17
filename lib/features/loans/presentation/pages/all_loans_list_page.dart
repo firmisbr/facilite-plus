@@ -431,7 +431,7 @@ class _AllLoansListPageState extends ConsumerState<AllLoansListPage> {
               hasScrollBody: false,
               child: Center(
                 child: AppEmptyState(
-                  icon: LucideIcons.circle_alert,
+                  icon: LucideIcons.circle_exclamation_point,
                   title: 'Erro ao carregar pagamentos',
                   subtitle: e.toString(),
                 ),
@@ -446,7 +446,7 @@ class _AllLoansListPageState extends ConsumerState<AllLoansListPage> {
             hasScrollBody: false,
             child: Center(
               child: AppEmptyState(
-                icon: LucideIcons.circle_alert,
+                icon: LucideIcons.circle_exclamation_point,
                 title: 'Erro ao carregar',
                 subtitle: e.toString(),
               ),
@@ -741,7 +741,7 @@ class _LoansPortfolioCard extends StatelessWidget {
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: _PortfolioFilterStat(
-                    icon: LucideIcons.triangle_alert,
+                    icon: LucideIcons.triangle_exclamation_point,
                     label: 'Atrasados',
                     count: counts.atrasados,
                     color: AppColors.error,
@@ -924,7 +924,7 @@ class _DeleteActionButton extends StatelessWidget {
                 )
               else
                 const Icon(
-                  LucideIcons.trash_2,
+                  LucideIcons.trash,
                   size: 18,
                   color: Colors.white,
                 ),

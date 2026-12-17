@@ -303,7 +303,7 @@ class _StatusIcon extends StatelessWidget {
     }
     return switch (style.status) {
       LoanInstallmentStatus.overdue => AttentionLucideIcon(
-          icon: LucideIcons.triangle_alert,
+          icon: LucideIcons.triangle_exclamation_point,
           size: 20,
           color: style.color,
         ),

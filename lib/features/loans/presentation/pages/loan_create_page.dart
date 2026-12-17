@@ -936,7 +936,7 @@ class _LinkedClientHero extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Icon(
-                      LucideIcons.link_2,
+                      LucideIcons.link,
                       size: 14,
                       color: AppColors.success,
                     ),

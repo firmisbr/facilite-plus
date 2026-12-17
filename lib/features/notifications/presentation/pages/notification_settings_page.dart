@@ -197,7 +197,7 @@ class _NotificationSettingsPageState
                             ),
                             const SizedBox(height: AppSpacing.sm),
                             _SwitchTile(
-                              icon: LucideIcons.triangle_alert,
+                              icon: LucideIcons.triangle_exclamation_point,
                               title: 'Parcelas em atraso',
                               subtitle:
                                   'Lembrete diário se houver parcelas vencidas',

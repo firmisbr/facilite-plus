@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../services/supabase/supabase_providers.dart';
 import '../../data/profile_repository.dart';
@@ -70,6 +71,33 @@ class ProfileController extends StateNotifier<ProfileState> {
     }
   }
 
+  /// Define senha nova com a sessão atual (não precisa da senha antiga).
+  Future<void> updatePassword(String newPassword) async {
+    final password = newPassword.trim();
+    if (password.length < 6) {
+      state = state.copyWith(
+        error: 'A senha deve ter pelo menos 6 caracteres.',
+      );
+      return;
+    }
+    state = state.copyWith(isSaving: true, clearError: true, clearSuccess: true);
+    try {
+      await _ref.read(supabaseClientProvider).auth.updateUser(
+            UserAttributes(password: password),
+          );
+      state = state.copyWith(
+        isSaving: false,
+        successMessage:
+            'Senha atualizada! Use-a para entrar no Windows ou em outro aparelho.',
+      );
+    } catch (_) {
+      state = state.copyWith(
+        isSaving: false,
+        error: 'Não foi possível atualizar a senha. Tente novamente.',
+      );
+    }
+  }
+
   Future<void> sendPasswordReset(String email) async {
     state = state.copyWith(isSaving: true, clearError: true, clearSuccess: true);
     try {
@@ -78,7 +106,7 @@ class ProfileController extends StateNotifier<ProfileState> {
           .auth
           .resetPasswordForEmail(
             email,
-            redirectTo: 'com.firmis.facilite_plus://reset-password',
+            redirectTo: 'com.firmis.faciliteplus://reset-password',
           );
       state = state.copyWith(
         isSaving: false,

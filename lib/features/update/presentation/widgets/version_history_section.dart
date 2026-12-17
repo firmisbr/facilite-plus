@@ -79,7 +79,7 @@ class _VersionHistorySectionState extends State<VersionHistorySection> {
         Row(
           children: [
             Icon(
-              LucideIcons.history,
+              LucideIcons.logs,
               size: 20,
               color: AppColors.accent,
             ),

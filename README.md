@@ -11,13 +11,14 @@
   ![Dart](https://img.shields.io/badge/Dart-3.x-0175C2?logo=dart&logoColor=white)
   ![Supabase](https://img.shields.io/badge/Supabase-Backend-3ECF8E?logo=supabase&logoColor=white)
   ![Android](https://img.shields.io/badge/Android-Disponível-3DDC84?logo=android&logoColor=white)
+  ![Windows](https://img.shields.io/badge/Windows-MVP-0078D6?logo=windows&logoColor=white)
 </div>
 
 ---
 
 ## Sobre
 
-**Facilite Plus** é um aplicativo Android para gestão de empréstimos pessoais com foco em simplicidade e confiabilidade. Funciona completamente offline e sincroniza com a nuvem quando há conexão disponível.
+**Facilite Plus** é um aplicativo para gestão de empréstimos pessoais (Android e Windows MVP) com foco em simplicidade e confiabilidade. Funciona completamente offline e sincroniza com a nuvem quando há conexão disponível.
 
 ## Funcionalidades
 
@@ -28,8 +29,8 @@
 - **Relatórios** — resumo por período, inadimplência, previsão de recebimentos e exportação CSV
 - **Backup** — exportar com PIN ou importar em outra conta
 - **Sincronização** — dados na nuvem via Supabase, disponíveis em qualquer dispositivo após sync
-- **Atualizações OTA** — sistema de atualização automática sem necessidade de loja de apps
-- **Notificações** — lembretes configuráveis de parcelas a vencer
+- **Atualizações OTA** — no Android, download e instalação de APK; no Windows MVP, aviso de nova versão (pacote ZIP/instalador manual)
+- **Notificações** — lembretes configuráveis de parcelas a vencer (toasts nativos no Android; Windows ainda em modo degradado nesta versão do plugin)
 - **Tema claro e escuro** — alternância dinâmica de aparência
 
 ## Stack
@@ -77,9 +78,22 @@ lib/
 
 ## Releases
 
-As versões são distribuídas via **GitHub Releases**. O app verifica automaticamente se há uma versão nova disponível e notifica o usuário com uma bolinha amarela no ícone de configurações.
+As versões Android são distribuídas via **GitHub Releases**. O app verifica automaticamente se há uma versão nova disponível e notifica o usuário com uma bolinha amarela no ícone de configurações.
 
 Veja as [releases disponíveis →](../../releases)
+
+## Windows (MVP)
+
+Pré-requisitos: Flutter SDK com desktop Windows habilitado, Visual Studio com workload **Desktop development with C++**, e [Developer Mode](ms-settings:developers) (symlinks).
+
+```powershell
+# Build release + ZIP em dist/
+.\scripts\build-windows-zip.ps1
+```
+
+Extraia o ZIP e execute `facilite_plus.exe` mantendo as DLLs na mesma pasta.
+
+**Fora do escopo do MVP:** instalador Inno Setup/MSIX, update OTA no desktop e polish de layout desktop (sidebar etc.).
 
 ## Desenvolvido por
 

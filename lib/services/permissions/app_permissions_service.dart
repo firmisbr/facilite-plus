@@ -65,6 +65,17 @@ abstract final class AppPermissionsService {
       );
     }
 
+    // Desktop: sem fluxo de permissões do celular.
+    if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
+      return const AppPermissionsSnapshot(
+        notificationsGranted: true,
+        exactAlarmsGranted: true,
+        batteryUnrestricted: true,
+        installPackagesGranted: true,
+        platformIsAndroid: false,
+      );
+    }
+
     if (Platform.isIOS) {
       final notif = await ph.Permission.notification.status;
       return AppPermissionsSnapshot(

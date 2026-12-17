@@ -192,7 +192,7 @@ class _LoanDetailPageState extends ConsumerState<LoanDetailPage> {
           ),
           IconButton(
             tooltip: 'Excluir empréstimo',
-            icon: const Icon(LucideIcons.trash_2, size: 22),
+            icon: const Icon(LucideIcons.trash, size: 22),
             onPressed: _confirmDelete,
           ),
           const SizedBox(width: AppSpacing.sm),
@@ -664,7 +664,7 @@ class _OverviewCard extends StatelessWidget {
             value: '${overview.remainingInstallments}',
           ),
           _OverviewRow(
-            icon: LucideIcons.triangle_alert,
+            icon: LucideIcons.triangle_exclamation_point,
             label: 'Em atraso',
             value: '${overview.overdueInstallments}',
             alert: overview.overdueInstallments > 0,

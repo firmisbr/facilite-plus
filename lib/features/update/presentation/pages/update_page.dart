@@ -1,3 +1,6 @@
+import 'dart:io' show Platform;
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +13,8 @@ import '../../domain/app_update_info.dart';
 import '../providers/update_providers.dart';
 import '../widgets/changelog_notes_card.dart';
 import '../widgets/version_history_section.dart';
+
+bool get _supportsApkOta => !kIsWeb && Platform.isAndroid;
 
 class UpdatePage extends ConsumerWidget {
   const UpdatePage({super.key});
@@ -145,14 +150,17 @@ class _UpdateBody extends ConsumerWidget {
         ],
         if (result.hasUpdate && result.info != null) ...[
           const SizedBox(height: AppSpacing.lg),
-          _DownloadPanel(
-            download: download,
-            onStart: () => notifier.downloadAndInstall(result.info!.apkUrl),
-            onRetry: () {
-              notifier.reset();
-              notifier.downloadAndInstall(result.info!.apkUrl);
-            },
-          ),
+          if (_supportsApkOta)
+            _DownloadPanel(
+              download: download,
+              onStart: () => notifier.downloadAndInstall(result.info!.apkUrl),
+              onRetry: () {
+                notifier.reset();
+                notifier.downloadAndInstall(result.info!.apkUrl);
+              },
+            )
+          else
+            const _DesktopUpdateHint(),
         ],
         const SizedBox(height: AppSpacing.xl),
         historyAsync.when(
@@ -345,6 +353,44 @@ class _VersionPill extends StatelessWidget {
             style: Theme.of(context).textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.w800,
                   color: highlighted ? color : null,
+                ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DesktopUpdateHint extends StatelessWidget {
+  const _DesktopUpdateHint();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+        border: Border.all(color: AppColors.accent.withValues(alpha: 0.25)),
+        boxShadow: context.appTheme.cardShadow,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Atualização no Windows',
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            'A instalação automática de APK é só no Android. '
+            'No Windows, baixe o novo pacote ZIP (ou instalador) e substitua a pasta do app.',
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: context.appTheme.textSecondary,
+                  height: 1.35,
                 ),
           ),
         ],

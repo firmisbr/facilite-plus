@@ -791,7 +791,7 @@ class _CloudBackupTile extends StatelessWidget {
             IconButton(
               tooltip: 'Excluir',
               onPressed: busy ? null : onDelete,
-              icon: const Icon(LucideIcons.trash_2, size: 18),
+              icon: const Icon(LucideIcons.trash, size: 18),
             ),
           ],
         ),

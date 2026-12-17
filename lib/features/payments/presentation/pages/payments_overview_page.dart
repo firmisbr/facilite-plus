@@ -218,7 +218,7 @@ class _PaymentsOverviewPageState extends ConsumerState<PaymentsOverviewPage> {
                 child: Padding(
                   padding: const EdgeInsets.all(AppSpacing.lg),
                   child: AppEmptyState(
-                    icon: LucideIcons.circle_alert,
+                    icon: LucideIcons.circle_exclamation_point,
                     title: 'Erro ao carregar',
                     subtitle: e.toString(),
                   ),
@@ -450,7 +450,7 @@ class _PaymentsSummaryCard extends StatelessWidget {
                     decoration:
                         AppDecorations.iconBadge(color: AppColors.error),
                     child: const AttentionLucideIcon(
-                      icon: LucideIcons.triangle_alert,
+                      icon: LucideIcons.triangle_exclamation_point,
                       size: 20,
                       color: AppColors.error,
                     ),
@@ -551,7 +551,7 @@ class _PaymentsPortfolioCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: _PaymentFilterStat(
-                    icon: LucideIcons.triangle_alert,
+                    icon: LucideIcons.triangle_exclamation_point,
                     label: 'Atrasados',
                     count: counts.atrasados,
                     color: AppColors.error,

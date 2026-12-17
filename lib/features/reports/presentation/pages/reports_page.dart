@@ -201,7 +201,7 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
               child: Padding(
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 child: AppEmptyState(
-                  icon: LucideIcons.circle_alert,
+                  icon: LucideIcons.circle_exclamation_point,
                   title: 'Erro ao carregar',
                   subtitle: e.toString(),
                 ),
